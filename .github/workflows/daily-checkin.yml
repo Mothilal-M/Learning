@@ -1,0 +1,31 @@
+name: Daily automated check-in
+
+on:
+  schedule:
+    # 21:07 IST, then a 22:07 IST retry; only one check-in per local day.
+    - cron: '37 15,16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-automated-checkin
+  cancel-in-progress: false
+
+jobs:
+  check-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test check-in date and duplicate handling
+        run: python3 -B -m unittest discover -s automation -p test_daily_checkin.py -v
+      - name: Publish today's automated check-in
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B automation/daily_checkin.py
