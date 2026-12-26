@@ -1,25 +1,29 @@
 # Daily automated repository check-in
 
-GitHub Actions runs this check-in in the cloud at 21:07 IST every day, with a
-22:07 IST retry. The second run skips if the date already appears in the log.
-Your laptop does not need to be on. You can also run the workflow manually.
+Active mechanism: a ChatGPT cloud task named Daily GitHub check-in uses the
+connected GitHub app to create one file in automation/checkins/YYYY-MM-DD.md.
+It runs at 21:07 IST with a duplicate-safe retry at 22:07 IST. The task verifies
+the current IST date and checks the exact file path before creating a file.
+The laptop does not need to be on. A separate cloud reminder runs at 23:00 IST.
 
-The workflow appends one clearly automated entry to `automation/daily-checkins.md`.
-Commits use Mothilal M as author and GitHub Actions as committer. Both timestamps
-record the actual current instant with the India offset; no commits are backdated.
-These log entries do not claim that manual coding or learning happened that day.
-Only the log is updated by scheduled runs; existing source code is untouched.
+Entries are explicitly automated check-ins and do not claim manual coding.
+GitHub supplies current commit timestamps; the task never backdates commits,
+rewrites history, or modifies existing source files. Successful or already
+completed runs stay quiet; failures requiring attention should be reported.
 
-No personal access token or additional secret is stored. The workflow uses its
-short-lived GitHub token with repository contents permission. It does not run on
-pull requests. Its checkout dependency is pinned to an immutable release commit.
+The connector write path was tested successfully during setup. A future
+scheduled run has not yet been verified. Scheduling and service availability
+are not an absolute guarantee, so keep the reminder and check failures.
 
-GitHub scheduled runs can be delayed or dropped during service load, so a strict
-midnight guarantee is not possible. Check the Actions tab if a run fails. GitHub
-may disable schedules in public repositories after 60 days without activity;
-check that the workflow remains enabled if the repository becomes inactive.
+The GitHub Actions fallback workflow is disabled: its first hosted run was
+blocked by a GitHub account billing lock before a job could start. Its script
+and tests remain here as an optional fallback; they are not the active schedule.
+The checkout dependency is pinned to an immutable release commit. Do not enable
+both mechanisms unless their duplicate handling is coordinated.
 
-To stop: disable `Daily automated check-in` in the repository's Actions tab.
-To test locally without making network calls:
+To stop automatic commits, pause Daily GitHub check-in in ChatGPT scheduled tasks.
+To stop the reminder, pause GitHub streak reminder separately.
+
+Optional fallback script tests (no network calls):
 
     python -B -m unittest discover -s automation -p test_daily_checkin.py -v
